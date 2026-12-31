@@ -1,0 +1,81 @@
+{
+  "id": "dashboardTask001",
+  "name": "Dashboard task",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Task from the dashboard",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "dashboard-task",
+      "parameters": { "httpMethod": "POST", "path": "dashboard-task", "options": {} }
+    },
+    {
+      "id": "2",
+      "name": "Tell the dashboard it started",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.body.callback }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [{ "name": "x-webhook-key", "value": "={{ $json.headers['x-webhook-key'] }}" }]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { task_id: $json.body.task_id, status: 'in_progress' } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "3",
+      "name": "Your steps go here",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 0],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "result",
+              "name": "result",
+              "type": "string",
+              "value": "=n8n received \"{{ $('Task from the dashboard').item.json.body.topic }}\" for {{ $('Task from the dashboard').item.json.body.client }}. Replace this step with your own work."
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4",
+      "name": "Send the result back",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Task from the dashboard').item.json.body.callback }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "x-webhook-key", "value": "={{ $('Task from the dashboard').item.json.headers['x-webhook-key'] }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { task_id: $('Task from the dashboard').item.json.body.task_id, status: 'completed', result: $json.result } }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Task from the dashboard": { "main": [[{ "node": "Tell the dashboard it started", "type": "main", "index": 0 }]] },
+    "Tell the dashboard it started": { "main": [[{ "node": "Your steps go here", "type": "main", "index": 0 }]] },
+    "Your steps go here": { "main": [[{ "node": "Send the result back", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

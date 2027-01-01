@@ -1,19 +1,52 @@
+import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
-const BASE =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-50 [&_svg]:size-4';
 const LOOKS = {
-  primary: 'bg-primary text-white hover:bg-primary/90',
-  plain: 'border bg-card hover:bg-soft',
+  dark: 'bg-ink text-paper hover:bg-ink/85',
+  plain: 'bg-paper text-ink ring-1 ring-line ring-inset hover:bg-wash',
+  quiet: 'text-soft hover:bg-ink/6 hover:text-ink',
 };
 
-type Look = { look?: keyof typeof LOOKS };
+const SIZES = {
+  small: 'h-9 gap-1.5 px-3.5 text-[0.9375rem]',
+  normal: 'h-11 gap-2 px-5',
+  large: 'h-13 gap-2.5 px-7 text-lg',
+};
 
-export function Button({ look = 'primary', className, ...props }: React.ComponentProps<'button'> & Look) {
-  return <button type="button" className={cn(BASE, LOOKS[look], className)} {...props} />;
+type Style = { look?: keyof typeof LOOKS; size?: keyof typeof SIZES; className?: string };
+
+export function buttonStyle({ look = 'dark', size = 'normal', className }: Style = {}): string {
+  return cn(
+    'inline-flex shrink-0 items-center justify-center rounded-full font-medium whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-[1.15em] [&_svg]:shrink-0',
+    LOOKS[look],
+    SIZES[size],
+    className
+  );
 }
 
-export function ButtonLink({ look = 'primary', className, ...props }: React.ComponentProps<typeof Link> & Look) {
-  return <Link className={cn(BASE, LOOKS[look], className)} {...props} />;
+export function Button({
+  look,
+  size,
+  className,
+  busy = false,
+  disabled,
+  children,
+  ...props
+}: Omit<React.ComponentProps<'button'>, 'className'> & Style & { busy?: boolean }) {
+  return (
+    <button type="button" {...props} disabled={disabled || busy} className={buttonStyle({ look, size, className })}>
+      {busy && <Loader2 className="animate-spin" aria-hidden />}
+      {children}
+    </button>
+  );
+}
+
+export function ButtonLink({
+  look,
+  size,
+  className,
+  ...props
+}: Omit<React.ComponentProps<typeof Link>, 'className'> & Style) {
+  return <Link {...props} className={buttonStyle({ look, size, className })} />;
 }

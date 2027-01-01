@@ -50,5 +50,6 @@ export function forClient(snapshot: Snapshot, clientId: string): Snapshot {
     tasks: own(snapshot.tasks),
     posts: own(snapshot.posts),
     errors: own(snapshot.errors),
+    fixes: own(snapshot.fixes),
   };
 }

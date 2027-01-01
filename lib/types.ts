@@ -14,6 +14,19 @@ export type Credit = { client_id: string; client: string; kind: CreditKind; rema
 
 export type Lead = { id: string; client_id: string; client: string; name: string; source: string; created_at: Date };
 
+export type DealMove = {
+  deal_id: string;
+  client_id: string;
+  client: string;
+  stage_from: Stage;
+  stage_to: Stage;
+  moved_at: Date;
+};
+
+export type CreditUse = { client_id: string; kind: CreditKind; amount: number; used_at: Date };
+
+export type Fix = { id: string; client_id: string; alert_id: string; text: string; done_at: Date };
+
 export type Deal = { deal_id: string; client_id: string; client: string; stage: Stage; moved_at: Date };
 
 export type Task = {
@@ -25,6 +38,7 @@ export type Task = {
   status: TaskStatus;
   result: string | null;
   started_at: Date;
+  completed_at: Date | null;
 };
 
 export type Post = {
@@ -57,7 +71,10 @@ export type Snapshot = {
   tasks: Task[];
   posts: Post[];
   errors: SystemError[];
+  fixes: Fix[];
 };
+
+export type History = Omit<Snapshot, 'deals'> & { now: Date; moves: DealMove[]; uses: CreditUse[] };
 
 export const TASK_NAMES: Record<TaskType, string> = {
   social_post: 'Social post',

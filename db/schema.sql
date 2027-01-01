@@ -84,6 +84,35 @@ create table if not exists errors (
   foreign key (client_id, workspace_id) references clients (id, workspace_id) on delete cascade
 );
 
+create table if not exists credit_uses (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null,
+  client_id uuid not null,
+  kind text not null check (kind in ('image', 'video', 'post')),
+  amount int not null check (amount > 0),
+  used_at timestamptz not null default now(),
+  foreign key (client_id, workspace_id) references clients (id, workspace_id) on delete cascade
+);
+
+create table if not exists fixes (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null,
+  client_id uuid not null,
+  alert_id text not null check (length(alert_id) between 1 and 200),
+  text text not null check (length(text) between 1 and 4000),
+  done_at timestamptz not null default now(),
+  foreign key (client_id, workspace_id) references clients (id, workspace_id) on delete cascade
+);
+
+create table if not exists reports (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null,
+  client_id uuid not null,
+  body jsonb not null,
+  created_at timestamptz not null default now(),
+  foreign key (client_id, workspace_id) references clients (id, workspace_id) on delete cascade
+);
+
 create table if not exists usage_counters (
   key text not null,
   day date not null default current_date,
@@ -96,6 +125,9 @@ create index if not exists moves_by_workspace on deal_moves (workspace_id, moved
 create index if not exists tasks_by_workspace on tasks (workspace_id, started_at desc);
 create index if not exists posts_by_workspace on posts (workspace_id, posted_at desc);
 create index if not exists errors_by_workspace on errors (workspace_id, created_at desc);
+create index if not exists uses_by_workspace on credit_uses (workspace_id, used_at desc);
+create index if not exists fixes_by_workspace on fixes (workspace_id, done_at desc);
+create index if not exists reports_by_workspace on reports (workspace_id, created_at desc);
 
 do $$
 begin
@@ -111,7 +143,9 @@ do $$
 declare
   name text;
 begin
-  foreach name in array array['clients', 'credits', 'leads', 'deal_moves', 'tasks', 'posts', 'errors'] loop
+  foreach name in array array[
+    'clients', 'credits', 'credit_uses', 'leads', 'deal_moves', 'tasks', 'posts', 'errors', 'fixes', 'reports'
+  ] loop
     execute format('alter table %I enable row level security', name);
     execute format('grant select, insert, update, delete on %I to dashboard_app', name);
     execute format('drop policy if exists own_rows on %I', name);

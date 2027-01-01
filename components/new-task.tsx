@@ -1,6 +1,5 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '@/components/button';
@@ -8,7 +7,7 @@ import { request } from '@/lib/request';
 import { TASK_NAMES, TASK_TYPES, type Client } from '@/lib/types';
 import { useAction } from '@/lib/use-action';
 
-const FIELD = 'h-10 w-full rounded-lg border bg-card px-3 text-sm';
+const FIELD = 'h-12 w-full rounded-xl border bg-page px-3.5 font-normal placeholder:text-soft';
 
 export function NewTask({ clients }: { clients: Client[] }) {
   const router = useRouter();
@@ -27,9 +26,9 @@ export function NewTask({ clients }: { clients: Client[] }) {
         event.preventDefault();
         void run();
       }}
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_2fr_auto] lg:items-end"
+      className="grid gap-4 sm:grid-cols-2"
     >
-      <label className="text-sm font-medium">
+      <label className="font-medium">
         <span className="mb-1.5 block">Client</span>
         <select value={client} onChange={(event) => setClient(event.target.value)} className={FIELD}>
           {clients.map(({ id, name }) => (
@@ -39,7 +38,7 @@ export function NewTask({ clients }: { clients: Client[] }) {
           ))}
         </select>
       </label>
-      <label className="text-sm font-medium">
+      <label className="font-medium">
         <span className="mb-1.5 block">What to write</span>
         <select value={type} onChange={(event) => setType(event.target.value)} className={FIELD}>
           {TASK_TYPES.map((name) => (
@@ -49,7 +48,7 @@ export function NewTask({ clients }: { clients: Client[] }) {
           ))}
         </select>
       </label>
-      <label className="text-sm font-medium sm:col-span-2 lg:col-span-1">
+      <label className="font-medium sm:col-span-2">
         <span className="mb-1.5 block">Topic</span>
         <input
           value={topic}
@@ -61,9 +60,8 @@ export function NewTask({ clients }: { clients: Client[] }) {
           className={FIELD}
         />
       </label>
-      <Button type="submit" disabled={busy}>
-        {busy && <Loader2 className="animate-spin" />}
-        Start task
+      <Button type="submit" busy={busy} className="w-fit">
+        Start the task
       </Button>
     </form>
   );

@@ -4,6 +4,9 @@ const DAY = 86_400_000;
 const LOW_CREDIT = 0.2;
 const QUIET_DEAL_DAYS = 7;
 const STRONG_POST = 2;
+const LEAD_WAIT_DAYS = 2;
+const LEAD_LOST_DAYS = 14;
+export const CALM_DAYS = 3;
 
 export type Alert = {
   id: string;
@@ -65,6 +68,27 @@ function dealAlerts({ deals }: Snapshot, now: number): Alert[] {
     }));
 }
 
+function leadAlerts({ clients, leads, fixes }: Snapshot, now: number): Alert[] {
+  return clients.flatMap(({ id, name }) => {
+    const alertId = `leads:${id}`;
+    const answered = Math.max(0, ...fixes.filter((fix) => fix.alert_id === alertId).map((fix) => fix.done_at.getTime()));
+    const waiting = leads
+      .filter(({ client_id, created_at }) => client_id === id && created_at.getTime() > answered)
+      .map((lead) => ({ ...lead, days: Math.floor((now - lead.created_at.getTime()) / DAY) }))
+      .filter(({ days }) => days >= LEAD_WAIT_DAYS && days < LEAD_LOST_DAYS)
+      .sort((a, b) => b.days - a.days);
+    if (waiting.length === 0) return [];
+    return {
+      id: alertId,
+      level: 'watch' as const,
+      client: name,
+      client_id: id,
+      title: waiting.length === 1 ? 'A lead waits for an answer' : `${waiting.length} leads wait for an answer`,
+      reason: `${waiting.length === 1 ? '' : 'Longest: '}${waiting[0].name}, for ${plural(waiting[0].days, 'day')}.`,
+    };
+  });
+}
+
 function engagement({ views, likes, clicks }: { views: number; likes: number; clicks: number }): number {
   return views === 0 ? 0 : (likes + clicks) / views;
 }
@@ -92,11 +116,18 @@ export function percent(share: number): string {
   return `${(share * 100).toFixed(1)}%`;
 }
 
+function isCalm({ fixes }: Snapshot, { id }: Alert, now: number): boolean {
+  return fixes.some(({ alert_id, done_at }) => alert_id === id && now - done_at.getTime() < CALM_DAYS * DAY);
+}
+
 export function findAlerts(snapshot: Snapshot, now = Date.now()): Alert[] {
   return [
     ...creditAlerts(snapshot),
     ...taskAlerts(snapshot, now),
     ...dealAlerts(snapshot, now),
+    ...leadAlerts(snapshot, now),
     ...postAlerts(snapshot),
-  ].sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
+  ]
+    .filter((alert) => !isCalm(snapshot, alert, now))
+    .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
 }

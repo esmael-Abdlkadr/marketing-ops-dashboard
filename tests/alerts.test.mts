@@ -16,6 +16,7 @@ function alertsFor(part: Partial<Snapshot>) {
     tasks: [],
     posts: [],
     errors: [],
+    fixes: [],
   };
   return findAlerts({ ...empty, ...part }, NOW);
 }
@@ -39,6 +40,7 @@ const task = (status: 'failed' | 'completed', days: number) => ({
   status,
   result: null,
   started_at: daysAgo(days),
+  completed_at: daysAgo(days),
 });
 
 test('a quiet dashboard has no alerts', () => {

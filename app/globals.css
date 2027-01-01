@@ -1,51 +1,96 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-muted: var(--muted);
+  --color-paper: var(--paper);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
   --color-soft: var(--soft);
   --color-line: var(--line);
-  --color-primary: var(--primary);
-  --color-primary-soft: var(--primary-soft);
-  --color-urgent: var(--urgent);
-  --color-urgent-soft: var(--urgent-soft);
-  --color-watch: var(--watch);
-  --color-watch-soft: var(--watch-soft);
-  --font-sans: var(--font-hanken);
+  --color-wash: var(--wash);
+  --color-front: var(--front);
+  --color-front-wash: var(--front-wash);
+  --color-sun: var(--sun);
+  --color-calm: var(--calm);
+  --font-sans: var(--font-commissioner);
 }
 
 :root {
-  --background: #f6f8f7;
-  --foreground: #14201b;
-  --card: #ffffff;
-  --muted: #56645d;
-  --soft: #ebefed;
-  --line: #dfe5e2;
-  --primary: #0d6b4c;
-  --primary-soft: #e0f2ea;
-  --urgent: #b3261e;
-  --urgent-soft: #fceae8;
-  --watch: #865000;
-  --watch-soft: #fcf0da;
+  --paper: #ffffff;
+  --page: #eef4f7;
+  --ink: #13203a;
+  --soft: #4c5a74;
+  --line: #d2dde6;
+  --wash: #e3edf3;
+  --front: #c4291f;
+  --front-wash: #fde9e5;
+  --sun: #fbe07a;
+  --calm: #1c5fc4;
 }
 
 @layer base {
   * {
     @apply border-line;
   }
+  html {
+    scrollbar-color: #9fb0c3 transparent;
+  }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-page text-ink antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.5;
   }
   h1, h2, h3 {
     text-wrap: balance;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
   }
-  button:not(:disabled) {
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--sun);
+    color: var(--ink);
+  }
+  input, textarea {
+    caret-color: var(--front);
+  }
+  button:not(:disabled), summary {
     cursor: pointer;
   }
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2.5px solid var(--calm);
     outline-offset: 2px;
+  }
+}
+
+
+@layer base {
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313203a' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-repeat: no-repeat;
+    background-size: 1.125rem;
+    text-overflow: ellipsis;
+  }
+}
+
+@utility pick {
+  padding-right: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
   }
 }

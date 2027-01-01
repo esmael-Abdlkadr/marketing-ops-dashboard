@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Card, Numbers, PageTitle } from '@/components/card';
+import { Block, Page } from '@/components/page';
 import { PostTable } from '@/components/post-table';
 import { percent } from '@/lib/alerts';
 import { pageSnapshot } from '@/lib/page';
@@ -17,22 +17,25 @@ export default async function PostsPage() {
     }),
     { views: 0, likes: 0, clicks: 0 }
   );
+  const numbers = [
+    { name: 'Views', value: total.views.toLocaleString('en') },
+    { name: 'Likes', value: total.likes.toLocaleString('en') },
+    { name: 'Clicks', value: total.clicks.toLocaleString('en') },
+    { name: 'Likes and clicks per view', value: percent(engagementRate(total)) },
+  ];
   return (
-    <>
-      <PageTitle title="Posts" />
-      <div className="space-y-5">
-        <Numbers
-          items={[
-            { name: 'Views', value: total.views.toLocaleString('en') },
-            { name: 'Likes', value: total.likes.toLocaleString('en') },
-            { name: 'Clicks', value: total.clicks.toLocaleString('en') },
-            { name: 'Engagement', value: percent(engagementRate(total)), note: 'likes and clicks per view' },
-          ]}
-        />
-        <Card title="Best posts first" flush>
-          <PostTable posts={posts.toSorted((a, b) => engagementRate(b) - engagementRate(a))} />
-        </Card>
-      </div>
-    </>
+    <Page title="How the posts did.">
+      <dl className="mb-8 flex flex-wrap gap-x-14 gap-y-5">
+        {numbers.map(({ name, value }) => (
+          <div key={name} className="flex flex-col-reverse">
+            <dt className="text-soft">{name}</dt>
+            <dd className="text-4xl font-bold tracking-[-0.03em] tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <Block title="Best posts first">
+        <PostTable posts={posts.toSorted((a, b) => engagementRate(b) - engagementRate(a))} />
+      </Block>
+    </Page>
   );
 }

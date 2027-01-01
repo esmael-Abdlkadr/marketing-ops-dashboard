@@ -1,11 +1,11 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-export type Purpose = 'session' | 'webhook';
+export type Purpose = 'session' | 'webhook' | 'report';
 
-const WORKSPACE_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
-function signature(purpose: Purpose, workspaceId: string, secret: string): string {
-  return createHmac('sha256', secret).update(`${purpose}:${workspaceId}`).digest('hex');
+function signature(purpose: Purpose, id: string, secret: string): string {
+  return createHmac('sha256', secret).update(`${purpose}:${id}`).digest('hex');
 }
 
 export function sameText(left: string, right: string): boolean {
@@ -13,12 +13,12 @@ export function sameText(left: string, right: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function sign(purpose: Purpose, workspaceId: string, secret: string): string {
-  return `${workspaceId}.${signature(purpose, workspaceId, secret)}`;
+export function sign(purpose: Purpose, id: string, secret: string): string {
+  return `${id}.${signature(purpose, id, secret)}`;
 }
 
 export function verify(purpose: Purpose, token: string | null | undefined, secret: string): string | null {
-  const [workspaceId = '', proof = ''] = (token ?? '').split('.');
-  if (!WORKSPACE_ID.test(workspaceId)) return null;
-  return sameText(proof, signature(purpose, workspaceId, secret)) ? workspaceId : null;
+  const [id = '', proof = ''] = (token ?? '').split('.');
+  if (!ID.test(id)) return null;
+  return sameText(proof, signature(purpose, id, secret)) ? id : null;
 }

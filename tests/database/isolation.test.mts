@@ -3,7 +3,18 @@ import { after, before, test } from 'node:test';
 import postgres from 'postgres';
 
 const sql = postgres(process.env.DATABASE_URL!, { max: 2, prepare: false });
-const TABLES = ['clients', 'credits', 'leads', 'deal_moves', 'tasks', 'posts', 'errors'];
+const TABLES = [
+  'clients',
+  'credits',
+  'credit_uses',
+  'leads',
+  'deal_moves',
+  'tasks',
+  'posts',
+  'errors',
+  'fixes',
+  'reports',
+];
 let mine = '';
 let other = '';
 let otherClient = '';
@@ -28,6 +39,9 @@ before(async () => {
   await sql`insert into tasks ${sql({ ...owner, task_type: 'social_post', topic: 'Topic' })}`;
   await sql`insert into posts ${sql({ ...owner, platform: 'x', title: 'Post' })}`;
   await sql`insert into errors ${sql({ ...owner, source: 'test', message: 'Error' })}`;
+  await sql`insert into credit_uses ${sql({ ...owner, kind: 'post', amount: 1 })}`;
+  await sql`insert into fixes ${sql({ ...owner, alert_id: 'deal:x', text: 'Hello' })}`;
+  await sql`insert into reports ${sql({ ...owner, body: '{}' })}`;
 });
 
 after(async () => {

@@ -1,15 +1,20 @@
 import 'server-only';
 import { redirect } from 'next/navigation';
-import { loadSnapshot } from '@/lib/data/snapshot';
+import { cache } from 'react';
+import { loadHistory } from '@/lib/data/history';
 import { currentWorkspace, type Workspace } from '@/lib/session';
-import type { Snapshot } from '@/lib/types';
+import { snapshotAt } from '@/lib/timeline';
+import type { History, Snapshot } from '@/lib/types';
 
 export async function pageWorkspace(): Promise<Workspace> {
   const workspace = await currentWorkspace();
-  if (!workspace) redirect('/login');
+  if (!workspace) redirect('/');
   return workspace;
 }
 
+export const pageHistory = cache(async (): Promise<History> => loadHistory((await pageWorkspace()).id));
+
 export async function pageSnapshot(): Promise<Snapshot> {
-  return loadSnapshot((await pageWorkspace()).id);
+  const history = await pageHistory();
+  return snapshotAt(history, history.now);
 }

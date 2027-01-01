@@ -12,7 +12,7 @@ export function ResolveButton({ id }: { id: string }) {
     router.refresh();
   });
   return (
-    <Button look="plain" onClick={run} disabled={busy} className="h-8 px-3">
+    <Button look="plain" onClick={run} busy={busy} size="small">
       Mark as solved
     </Button>
   );

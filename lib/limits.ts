@@ -6,8 +6,11 @@ import { HttpError } from '@/lib/http';
 
 const LIMITS = {
   demo: { each: 6, everyone: 150, label: 'demo dashboards' },
-  task: { each: 10, everyone: 120, label: 'AI tasks' },
-  advice: { each: 5, everyone: 60, label: 'AI plans' },
+  task: { each: 10, everyone: 100, label: 'AI tasks' },
+  brief: { each: 6, everyone: 60, label: 'spoken reports' },
+  draft: { each: 15, everyone: 120, label: 'AI drafts' },
+  question: { each: 15, everyone: 100, label: 'questions' },
+  report: { each: 5, everyone: 40, label: 'client reports' },
   webhook: { each: 100, everyone: 3000, label: 'webhook calls' },
   password: { each: 10, everyone: 100, label: 'sign-in tries' },
 };

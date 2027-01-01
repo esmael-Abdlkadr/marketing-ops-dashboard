@@ -20,6 +20,8 @@ export function startTask(workspaceId: string, { client_id, task_type, topic }: 
       where client_id = ${client_id} and kind = 'post' and remaining > 0`;
     if (paid.count === 0) throw new HttpError(409, `${client.name} has no post credits left.`);
 
+    await sql`insert into credit_uses (workspace_id, client_id, kind, amount) values (${workspaceId}, ${client_id}, 'post', 1)`;
+
     const [task] = await sql<{ id: string }[]>`
       insert into tasks (workspace_id, client_id, task_type, topic)
       values (${workspaceId}, ${client_id}, ${task_type}, ${topic})
@@ -42,6 +44,10 @@ export function updateTask(workspaceId: string, taskId: string, { status, result
       await sql`
         update credits set remaining = least(remaining + 1, total)
         where client_id = ${task.client_id} and kind = 'post'`;
+      await sql`
+        delete from credit_uses using tasks
+        where tasks.id = ${taskId} and credit_uses.client_id = tasks.client_id
+          and kind = 'post' and used_at = started_at`;
     }
     return true;
   });

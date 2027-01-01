@@ -8,7 +8,10 @@ export async function closeStaleTasks(sql: postgres.TransactionSql): Promise<voi
     with closed as (
       update tasks set status = 'failed', completed_at = now()
       where status in ('queued', 'in_progress') and started_at < now() - make_interval(mins => ${PATIENCE_MINUTES})
-      returning workspace_id, client_id, topic
+      returning workspace_id, client_id, topic, started_at
+    ), unused as (
+      delete from credit_uses using closed
+      where credit_uses.client_id = closed.client_id and kind = 'post' and used_at = closed.started_at
     ), refunded as (
       update credits set remaining = least(remaining + refund.amount, total)
       from (select client_id, count(*)::int as amount from closed group by client_id) refund

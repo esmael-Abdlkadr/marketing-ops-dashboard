@@ -31,11 +31,11 @@ export function WebhookTest({ example, webhookKey }: { example: WebhookExample; 
   }
 
   return (
-    <section className="min-w-0 rounded-xl border bg-card p-5">
-      <h2 className="font-semibold">{example.title}</h2>
-      <p className="mt-1 text-sm text-muted">{example.text}</p>
-      <p className="mt-3 text-sm break-all">
-        <span className="font-medium">POST</span> <code>{example.path}</code>
+    <section className="min-w-0 rounded-2xl bg-paper p-5 sm:p-7">
+      <h2 className="text-2xl font-semibold">{example.title}</h2>
+      <p className="mt-2 text-soft">{example.text}</p>
+      <p className="mt-4 break-all">
+        <span className="font-medium">POST</span> <code className="text-[0.875rem]">{example.path}</code>
       </p>
       <textarea
         value={body}
@@ -43,7 +43,7 @@ export function WebhookTest({ example, webhookKey }: { example: WebhookExample; 
         aria-label={`Body for ${example.title}`}
         rows={body.split('\n').length}
         spellCheck={false}
-        className="mt-3 block w-full resize-y rounded-lg border bg-background p-3 font-mono text-xs leading-relaxed"
+        className="mt-3 block w-full resize-y rounded-xl border bg-page p-4 font-mono text-[0.875rem] leading-relaxed"
       />
       {example.canTest && (
         <Button look="plain" onClick={send} disabled={busy} className="mt-3">
@@ -52,11 +52,11 @@ export function WebhookTest({ example, webhookKey }: { example: WebhookExample; 
         </Button>
       )}
       {answer && (
-        <p className="mt-3 text-sm break-all" role="status">
-          <span className={answer.ok ? 'font-medium text-primary' : 'font-medium text-urgent'}>
+        <p className="mt-4 break-all" role="status">
+          <span className={answer.ok ? 'font-semibold text-calm' : 'font-semibold text-front'}>
             {answer.ok ? 'Saved' : 'Refused'} ({answer.status})
           </span>{' '}
-          <code className="text-xs text-muted">{answer.body}</code>
+          <code className="text-[0.875rem] text-soft">{answer.body}</code>
         </p>
       )}
     </section>

@@ -1,4 +1,4 @@
-import type { Alert } from './alerts.ts';
+import { waitingLeads, type Alert } from './alerts.ts';
 import { engagementRate } from './summary.ts';
 import { PLATFORM_NAMES, STAGE_NAMES, TASK_NAMES, type Snapshot } from './types.ts';
 
@@ -16,7 +16,7 @@ export function fixKind({ id }: Pick<Alert, 'id'>): FixKind {
   return id.split(':')[0] as FixKind;
 }
 
-export function factsFor(alert: Alert, { leads, deals, tasks, posts, credits }: Snapshot): string {
+export function factsFor(alert: Alert, { leads, deals, tasks, posts, credits, fixes }: Snapshot, now: Date): string {
   const own = <Row extends { client_id: string | null }>(rows: Row[]) =>
     rows.filter(({ client_id }) => client_id === alert.client_id);
   const facts = [`Client: ${alert.client}`, `Alert: ${alert.title}. ${alert.reason}`];
@@ -28,7 +28,8 @@ export function factsFor(alert: Alert, { leads, deals, tasks, posts, credits }: 
     const deal = own(deals).find(({ deal_id }) => alert.id.endsWith(`:${deal_id}`));
     if (deal) facts.push(`Deal ${deal.deal_id} is in the stage "${STAGE_NAMES[deal.stage]}"`);
   } else if (kind === 'leads') {
-    facts.push(...own(leads).slice(0, 5).map(({ name, source }) => `Lead: ${name}, came from ${source}`));
+    const waiting = waitingLeads({ leads, fixes }, alert.client_id, now.getTime());
+    facts.push(...waiting.slice(0, 5).map(({ name, source }) => `Lead: ${name}, came from ${source}`));
   } else if (kind === 'tasks') {
     const failed = own(tasks).find(({ status }) => status === 'failed');
     if (failed) facts.push(`The failed task was: ${TASK_NAMES[failed.task_type]} about "${failed.topic}"`);

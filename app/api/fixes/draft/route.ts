@@ -15,5 +15,5 @@ export const POST = route(async (request: Request) => {
   const { alert_id } = await readBody(request, body);
   const { alert, snapshot } = await findAlert(workspace.id, alert_id);
   if (workspace.kind === 'guest') await takeOne('draft', visitor(request));
-  return NextResponse.json({ text: await writeFix(fixKind(alert), factsFor(alert, snapshot)) });
+  return NextResponse.json({ text: await writeFix(fixKind(alert), factsFor(alert, snapshot, new Date())) });
 });

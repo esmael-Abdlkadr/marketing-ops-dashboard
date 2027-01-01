@@ -1,4 +1,5 @@
 import { ButtonLink } from '@/components/button';
+import { Film } from '@/components/home/film';
 import { LiveDraft } from '@/components/home/live-draft';
 import { LiveMap } from '@/components/home/live-map';
 import { LiveQuestion } from '@/components/home/live-question';
@@ -46,6 +47,16 @@ export default function Home() {
             {process.env.OWNER_PASSWORD && <OwnerSignIn />}
           </div>
           <LiveMap history={history} />
+        </section>
+
+        <section id="video" className={cn(WIDE, 'grid items-center gap-x-20 gap-y-10 py-20 sm:py-28 xl:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)]')}>
+          <div>
+            <h2 className="text-4xl font-bold sm:text-5xl">You run an agency. One client is in trouble.</h2>
+            <p className="mt-5 max-w-[46ch] text-xl leading-relaxed text-soft">
+              Watch how the map shows it, and how you fix it. Every part, step by step, with a voice and text on the screen.
+            </p>
+          </div>
+          <Film />
         </section>
 
         <section className={cn(WIDE, 'grid items-center gap-10 py-20 sm:py-28 lg:grid-cols-[2fr_3fr] lg:gap-20')}>

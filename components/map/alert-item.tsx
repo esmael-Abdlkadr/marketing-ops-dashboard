@@ -12,6 +12,7 @@ import { request } from '@/lib/request';
 import { useAction } from '@/lib/use-action';
 import { cn } from '@/lib/utils';
 
+const UNDO_MS = 12_000;
 const LOOKS: Record<Alert['level'], { icon: typeof Sun; name: string; className: string }> = {
   urgent: { icon: CloudLightning, name: 'Urgent', className: 'bg-front text-white' },
   watch: { icon: CloudRain, name: 'Watch', className: 'bg-wash text-calm' },
@@ -46,6 +47,7 @@ export function AlertItem({ alert }: { alert: Alert }) {
     router.refresh();
     toast.success(`${alert.client} is calmer now.`, {
       description: `This alert is quiet for ${CALM_DAYS} days.`,
+      duration: UNDO_MS,
       action: {
         label: 'Undo',
         onClick: () => {

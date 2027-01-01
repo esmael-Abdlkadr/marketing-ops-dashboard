@@ -18,3 +18,9 @@ test('an unknown number becomes a blank for a person to check', () => {
   assert.equal(text, 'Deal PC-031 costs [check: 500] until [date].');
   assert.deepEqual(blanksIn(text), ['[check: 500]', '[date]']);
 });
+
+test('a number in two words is one number', () => {
+  assert.ok(hasOnlyKnownNumbers('You have fifty-eight post credits left.', 'post credits: 58 of 200 left'));
+  assert.ok(!hasOnlyKnownNumbers('You have fifty-eight post credits left.', 'post credits: 50 of 200 left'));
+  assert.equal(markUnknownNumbers('About twenty one days.', ''), 'About [check: twenty one] days.');
+});

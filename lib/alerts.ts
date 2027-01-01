@@ -68,18 +68,22 @@ function dealAlerts({ deals }: Snapshot, now: number): Alert[] {
     }));
 }
 
-function leadAlerts({ clients, leads, fixes }: Snapshot, now: number): Alert[] {
-  return clients.flatMap(({ id, name }) => {
-    const alertId = `leads:${id}`;
-    const answered = Math.max(0, ...fixes.filter((fix) => fix.alert_id === alertId).map((fix) => fix.done_at.getTime()));
-    const waiting = leads
-      .filter(({ client_id, created_at }) => client_id === id && created_at.getTime() > answered)
-      .map((lead) => ({ ...lead, days: Math.floor((now - lead.created_at.getTime()) / DAY) }))
-      .filter(({ days }) => days >= LEAD_WAIT_DAYS && days < LEAD_LOST_DAYS)
-      .sort((a, b) => b.days - a.days);
+export function waitingLeads({ leads, fixes }: Pick<Snapshot, 'leads' | 'fixes'>, clientId: string, now: number) {
+  const answers = fixes.filter(({ alert_id }) => alert_id === `leads:${clientId}`).map(({ done_at }) => done_at.getTime());
+  const answered = Math.max(0, ...answers);
+  return leads
+    .filter(({ client_id, created_at }) => client_id === clientId && created_at.getTime() > answered)
+    .map((lead) => ({ ...lead, days: Math.floor((now - lead.created_at.getTime()) / DAY) }))
+    .filter(({ days }) => days >= LEAD_WAIT_DAYS && days < LEAD_LOST_DAYS)
+    .sort((a, b) => b.days - a.days);
+}
+
+function leadAlerts(snapshot: Snapshot, now: number): Alert[] {
+  return snapshot.clients.flatMap(({ id, name }) => {
+    const waiting = waitingLeads(snapshot, id, now);
     if (waiting.length === 0) return [];
     return {
-      id: alertId,
+      id: `leads:${id}`,
       level: 'watch' as const,
       client: name,
       client_id: id,

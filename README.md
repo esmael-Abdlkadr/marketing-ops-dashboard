@@ -8,6 +8,12 @@ Click "Try it without an account". You get your own map with five made-up client
 
 ![The map: one client is in a storm, two have fair weather](docs/map.png)
 
+## Watch the video
+
+[![Watch the video](docs/video.jpg)](https://marketing-ops-dashboard-ten.vercel.app/marketing-ops.mp4)
+
+Nine minutes, with a computer voice and text on the screen. The app in it is real, and the clients are made up.
+
 ## What it does
 
 - **The map** is drawn from your data. Clear [rules](lib/alerts.ts) find the problems: low credits, failed tasks, quiet deals, leads without an answer. Each problem lowers the [pressure](lib/pressure.ts) of its client.

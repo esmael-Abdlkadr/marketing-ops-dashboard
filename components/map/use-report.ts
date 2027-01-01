@@ -14,7 +14,7 @@ export function useReport() {
   const [silentLine, setSilentLine] = useState<number | null>(null);
 
   const play = (next: Brief) => {
-    if (speech.isSupported) speech.speak(next.lines.map(({ text }) => text));
+    if (speech.isSupported) speech.speak(next.lines.map(({ text }) => text), setSilentLine);
     else setSilentLine(0);
   };
   const { busy, run } = useAction(async () => {

@@ -24,7 +24,7 @@ export function useSpeech() {
     setLine(null);
   }
 
-  function speak(lines: string[]) {
+  function speak(lines: string[], onFail: (index: number) => void) {
     stop();
     const mine = turn.current;
     const sayFrom = (index: number) => {
@@ -36,7 +36,11 @@ export function useSpeech() {
       const words = new SpeechSynthesisUtterance(lines[index]);
       words.voice = pickVoice();
       words.onend = () => sayFrom(index + 1);
-      words.onerror = () => mine === turn.current && setLine(null);
+      words.onerror = () => {
+        if (mine !== turn.current) return;
+        setLine(null);
+        onFail(index);
+      };
       setLine(index);
       speechSynthesis.speak(words);
     };

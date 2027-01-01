@@ -1,5 +1,7 @@
 import type { Alert } from './alerts.ts';
+import { areasOf } from './pressure.ts';
 import type { Expected } from './timeline.ts';
+import type { Client } from './types.ts';
 
 export type Line = { text: string; clients: string[] };
 export type Brief = { lines: Line[]; author: 'ai' | 'rules' };
@@ -17,16 +19,20 @@ export function describe(alert: Alert | Expected): string {
 const list = (names: string[]) =>
   names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 
-export function plainBrief(names: { id: string; name: string }[], alerts: Alert[], expected: Expected[]): Brief {
-  const lines: Line[] = [];
-  const pressing = alerts.filter(({ level }) => level !== 'good');
-  for (const { id, name } of names) {
-    const own = pressing.filter(({ client_id }) => client_id === id);
-    if (own.length === 0) continue;
-    const more = own.length === 1 ? '' : ` and ${own.length - 1} more`;
-    lines.push({ text: `${name}: ${own[0].title.toLowerCase()}${more}.`, clients: [id] });
-  }
-  const calm = names.filter(({ id }) => !pressing.some(({ client_id }) => client_id === id));
+const inside = (title: string) => title.replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase());
+const opening = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
+
+export function plainBrief(clients: Client[], alerts: Alert[], expected: Expected[]): Brief {
+  const areas = areasOf(clients, alerts.filter(({ level }) => level !== 'good'));
+  const lines: Line[] = areas
+    .filter((area) => area.alerts.length > 0)
+    .toSorted((a, b) => a.pressure - b.pressure)
+    .map(({ id, name, alerts: [first, ...more] }) => ({
+      text: `${name}: ${inside(first.title)}${more.length === 0 ? '' : `, and ${more.length} more ${more.length === 1 ? 'problem' : 'problems'}`}.`,
+      clients: [id],
+    }));
+
+  const calm = areas.filter((area) => area.alerts.length === 0);
   if (calm.length > 0) {
     lines.push({
       text: `${list(calm.map(({ name }) => name))} ${calm.length === 1 ? 'is' : 'are'} calm.`,
@@ -34,6 +40,8 @@ export function plainBrief(names: { id: string; name: string }[], alerts: Alert[
     });
   }
   const [next] = expected;
-  if (next) lines.push({ text: `${inDays(next.days)[0].toUpperCase()}${inDays(next.days).slice(1)}, ${next.client}: ${next.title.toLowerCase()}.`, clients: [next.client_id] });
+  if (next) {
+    lines.push({ text: `${opening(inDays(next.days))}, ${next.client}: ${inside(next.title)}.`, clients: [next.client_id] });
+  }
   return { lines, author: 'rules' };
 }
